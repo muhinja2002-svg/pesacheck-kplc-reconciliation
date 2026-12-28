@@ -1,55 +1,37 @@
 # PesaCheck Prototype — KPLC Reconciliation Engine
 
-Automates the extraction, cross-checking, and disclosure-gap detection
-behind [this reconciliation](https://rawlingsmuhinja.substack.com/p/kenya-powers-auditor-flagged-a-kshs)
-of Kenya Power's Auditor-General reports against its own shareholder-facing
-narrative — four fiscal years, two real-text sources, two OCR'd from
-scanned pages embedded in the company's own Integrated Annual Reports.
+A Python prototype for extracting and cross-checking selected financial figures from Kenya Power's published Auditor-General reports and shareholder-facing disclosures.
 
-**Full writeup on building and independently auditing this tool:**
-[I Built a Tool to Automate My Own Reconciliation Method. Then I Tried to Break It.](https://rawlingsmuhinja.substack.com/p/i-built-a-tool-to-automate-my-own)
+The project accompanies this published explanation of the reconciliation method:
+[How the reconciliation was conducted](https://rawlingsmuhinja.substack.com/p/kenya-powers-auditor-flagged-a-kshs)
 
 ## What it does
 
-1. **Extracts** headline figures (working capital deficit, RES receivables,
-   county government receivables, land title issues, KenGen/IPP cost
-   disparity) from narrative prose across four Auditor-General reports —
-   deliberately sentence-level regex extraction, not table parsing, since
-   each finding is stated in prose and phrasing shifts year to year.
-2. **Validates** every extracted figure against a hand-verified ground
-   truth dataset.
-3. **Checks** whether each audited finding also appears, quantified, in
-   the company's own shareholder-facing narrative sections — the actual
-   question this whole method exists to answer.
+1. **Extracts** selected figures and disclosures from four published Auditor-General reports. The extraction is sentence-level and uses regular expressions; it is not a general-purpose table parser.
+2. **Compares** extracted figures with a manually prepared reference dataset.
+3. **Checks disclosure coverage** by looking for corresponding quantified findings in the company's published shareholder-facing narrative.
 
-## Result
+## Validation result
 
-18 of 19 in-scope ground-truth figures match exactly or within an
-explained rounding difference (95%), independently reproduced from a
-clean directory using only the four source PDFs. Full audit trail,
-including six real bugs found and fixed by a cold, independent review,
-is in the linked writeup above.
+In the prototype's documented test set, 18 of 19 in-scope reference figures matched exactly or within an explained rounding difference (approximately 95%).
 
-## Files
+This is a test result against the project's prepared reference dataset. It should not be interpreted as an assurance opinion, an independent audit, or proof that every source figure or interpretation is correct. The tool supports review; a person must still inspect the source context and resolve ambiguous matches.
 
-- `kplc_extract.py` — figure extraction across all 4 fiscal years
-- `kplc_validate.py` — validation against the ground-truth dataset
-- `kplc_narrative_check.py` — the narrative-absence check
-- `build_kplc_sources.sh` — regenerates all intermediate OCR/text files
-  deterministically from the four source PDFs (poppler-utils, tesseract-ocr,
-  Python 3 + pdfplumber + Pillow required)
+## Main files
 
-## Sources
+- `kplc_extract.py` — extracts selected figures from the four reporting years.
+- `kplc_validate.py` — compares extracted values with the reference dataset.
+- `kplc_narrative_check.py` — checks whether selected findings appear in the narrative disclosures.
+- `build_kplc_sources.sh` — rebuilds intermediate OCR/text files from the source PDFs.
 
-The four Auditor-General reports for FY2022–FY2025 are public documents,
-available from [oagkenya.go.ke](https://www.oagkenya.go.ke) and Kenya
-Power's own published Integrated Annual Reports.
+## Sources and reproducibility
 
-## What this is, and isn't
+The analysis uses publicly available Kenya Power annual reports and Auditor-General reports. Consult the linked source documents and the scripts before relying on any extracted value.
 
-This is a prototype that automates the *extraction and cross-checking*
-layer of a reconciliation. It is not a replacement for the judgment call
-of whether a flagged match is genuine — during testing, the narrative
-checker itself produced one coincidental false-positive match, caught
-only by checking context, not by the tool. That limit is disclosed in
-full in the writeup linked above, not smoothed over here.
+To rebuild the intermediate files, the project requires Poppler utilities, Tesseract OCR, Python 3, pdfplumber and Pillow.
+
+## Scope and limitations
+
+This is a prototype for extraction, comparison and disclosure-gap screening. It does not replace source-document review or professional judgement. OCR errors, changes in wording, rounding, context and coincidental text matches can affect results. One false-positive narrative match was identified during testing, illustrating why contextual review remains necessary.
+
+The repository demonstrates a reproducible analytical workflow; it does not claim to provide audit, assurance or professional certification.
